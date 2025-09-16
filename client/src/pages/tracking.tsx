@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Package, MapPin } from "lucide-react";
+import { Search, Package, MapPin, User, Calendar, UserCheck, Building2 } from "lucide-react";
 import OrderStatusBadge from "@/components/order-status-badge";
 import { useToast } from "@/hooks/use-toast";
 import type { Order, TrackingEvent } from "@shared/schema";
@@ -92,6 +92,13 @@ export default function Tracking() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Tracking Header */}
       <div className="text-center mb-8">
+        <div className="flex items-center justify-center mb-4">
+          <img src="/lbc-logo.png" alt="LBC Express" className="h-12 w-auto mr-3" />
+          <div className="text-left">
+            <h1 className="text-2xl font-bold text-primary">LBC Express</h1>
+            <p className="text-sm text-muted-foreground">Shipping & Logistics</p>
+          </div>
+        </div>
         <h2 className="text-3xl font-bold text-foreground mb-2" data-testid="tracking-title">
           Track Your Package
         </h2>
@@ -141,7 +148,7 @@ export default function Tracking() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="space-y-3">
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Tracking Number</p>
@@ -158,29 +165,100 @@ export default function Tracking() {
                       <p className="text-foreground">{trackingResult.order.weight} kg</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Expected Delivery</p>
+                      <p className="text-sm font-medium text-muted-foreground">Priority</p>
+                      <p className="text-foreground capitalize">{trackingResult.order.priority || 'Standard'} Priority</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground flex items-center space-x-1">
+                        <User className="w-4 h-4" />
+                        <span>Sender</span>
+                      </p>
+                      <p className="text-foreground font-medium">{trackingResult.order.senderName}</p>
+                      <p className="text-sm text-muted-foreground">{trackingResult.order.senderPhone}</p>
+                      <p className="text-sm text-foreground">{trackingResult.order.senderAddress}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground flex items-center space-x-1">
+                        <MapPin className="w-4 h-4" />
+                        <span>Receiver</span>
+                      </p>
+                      <p className="text-foreground font-medium">{trackingResult.order.receiverName}</p>
+                      <p className="text-sm text-muted-foreground">{trackingResult.order.receiverPhone}</p>
+                      <p className="text-sm text-foreground">{trackingResult.order.receiverAddress}</p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Additional Details */}
+                <div className="border-t pt-6 mt-6">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground flex items-center space-x-1">
+                        <Calendar className="w-4 h-4" />
+                        <span>Order Date</span>
+                      </p>
+                      <p className="text-foreground">
+                        {new Date(trackingResult.order.createdAt).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground flex items-center space-x-1">
+                        <Calendar className="w-4 h-4" />
+                        <span>Expected Delivery</span>
+                      </p>
                       <p className="text-foreground">
                         {trackingResult.order.estimatedArrival 
-                          ? new Date(trackingResult.order.estimatedArrival).toLocaleDateString()
+                          ? new Date(trackingResult.order.estimatedArrival).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric'
+                            })
                           : 'TBD'
                         }
                       </p>
                     </div>
+                    
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground flex items-center space-x-1">
+                        <UserCheck className="w-4 h-4" />
+                        <span>Officer in Charge</span>
+                      </p>
+                      <p className="text-foreground">{trackingResult.order.officerInCharge || 'LBC Staff'}</p>
+                    </div>
+                    
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground flex items-center space-x-1">
+                        <Building2 className="w-4 h-4" />
+                        <span>Company</span>
+                      </p>
+                      <p className="text-foreground font-medium text-primary">LBC Express</p>
+                    </div>
                   </div>
-                  <div className="space-y-3">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">From</p>
-                      <p className="text-foreground">{trackingResult.order.senderAddress}</p>
+                  
+                  {trackingResult.order.packageDescription && (
+                    <div className="mt-4">
+                      <p className="text-sm font-medium text-muted-foreground">Package Description</p>
+                      <p className="text-foreground">{trackingResult.order.packageDescription}</p>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">To</p>
-                      <p className="text-foreground">{trackingResult.order.receiverAddress}</p>
+                  )}
+                  
+                  {trackingResult.order.specialInstructions && (
+                    <div className="mt-4">
+                      <p className="text-sm font-medium text-muted-foreground">Special Instructions</p>
+                      <p className="text-foreground">{trackingResult.order.specialInstructions}</p>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">Service</p>
-                      <p className="text-foreground capitalize">{trackingResult.order.priority || 'Standard'} Priority</p>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
