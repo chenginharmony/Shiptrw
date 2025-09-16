@@ -1,16 +1,18 @@
 import { useState } from "react";
-import { Link } from "wouter";
-import { Search, MapPin, Package, Clock, Shield, Users } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { Search, MapPin, Package, Clock, Shield, Users, Star, CheckCircle, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import heroBackground from "@assets/lbcboss-spot-d_1757991848854.jpg";
 
 export default function Landing() {
   const [trackingNumber, setTrackingNumber] = useState("");
+  const [, setLocation] = useLocation();
 
   const handleTrackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (trackingNumber.trim()) {
-      window.location.href = `/tracking?number=${trackingNumber.trim()}`;
+      setLocation(`/tracking?number=${trackingNumber.trim()}`);
     }
   };
 
@@ -116,33 +118,43 @@ export default function Landing() {
       </div>
 
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-r from-red-50 to-orange-50 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8">
-              <h1 className="text-5xl lg:text-6xl font-bold text-red-600 leading-tight">
-                Elevate your business with LBC SoShop!
+      <div 
+        className="relative min-h-[600px] bg-cover bg-center bg-no-repeat overflow-hidden"
+        style={{ backgroundImage: `url(${heroBackground})` }}
+      >
+        <div className="absolute inset-0 bg-black bg-opacity-30"></div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 min-h-[600px] flex items-center">
+          <div className="grid lg:grid-cols-2 gap-12 items-center w-full">
+            <div className="space-y-8 text-white">
+              <h1 className="text-5xl lg:text-6xl font-bold leading-tight">
+                Magpadala like a <span className="text-yellow-400">BOSS</span>
               </h1>
-              <p className="text-xl text-gray-600 leading-relaxed">
-                Grow your online business with our comprehensive e-commerce solutions. 
-                From logistics to payment processing, we've got you covered.
+              <p className="text-xl leading-relaxed text-gray-100">
+                Bulk Order Sulit Sending - Ang padalang pang-maramihan, para sa karamihan.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 text-lg">
-                  Get Started Today
-                </Button>
-                <Button size="lg" variant="outline" className="border-red-600 text-red-600 hover:bg-red-50 px-8 py-4 text-lg">
-                  Learn More
-                </Button>
+              <div className="bg-white bg-opacity-90 p-6 rounded-lg text-gray-800">
+                <h3 className="font-bold text-lg mb-3">Benefits:</h3>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-center"><CheckCircle className="w-4 h-4 text-green-600 mr-2" />Up to 60% discount</li>
+                  <li className="flex items-center"><CheckCircle className="w-4 h-4 text-green-600 mr-2" />Dedicated customer support</li>
+                  <li className="flex items-center"><CheckCircle className="w-4 h-4 text-green-600 mr-2" />Nationwide coverage</li>
+                  <li className="flex items-center"><CheckCircle className="w-4 h-4 text-green-600 mr-2" />Cash on delivery & pick-up</li>
+                  <li className="flex items-center"><CheckCircle className="w-4 h-4 text-green-600 mr-2" />Access to LBC app and digital tools</li>
+                  <li className="flex items-center"><CheckCircle className="w-4 h-4 text-green-600 mr-2" />Same-day pick-up</li>
+                  <li className="flex items-center"><CheckCircle className="w-4 h-4 text-green-600 mr-2" />And many more!</li>
+                </ul>
               </div>
-            </div>
-            <div className="relative">
-              <div className="bg-white rounded-2xl shadow-2xl p-8 transform rotate-2 hover:rotate-0 transition-transform duration-300">
-                <img 
-                  src="https://lbcexpress.vercel.app/lbc-logo.png" 
-                  alt="LBC Express Business Solutions" 
-                  className="w-full h-auto rounded-lg"
-                />
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Link href="/tracking">
+                  <Button size="lg" className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 text-lg w-full sm:w-auto">
+                    Get Started Today
+                  </Button>
+                </Link>
+                <Link href="/services">
+                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-red-600 px-8 py-4 text-lg w-full sm:w-auto">
+                    Learn More
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
@@ -262,6 +274,124 @@ export default function Landing() {
               <p className="text-gray-600 text-lg leading-relaxed">
                 Advanced tracking technology and secure handling ensure your packages arrive safely and on time.
               </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Testimonials Section */}
+      <div className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              What Our Customers Say
+            </h2>
+            <p className="text-xl text-gray-600">
+              Real experiences from satisfied customers
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="bg-gray-50 p-8 rounded-xl">
+              <div className="flex items-center mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
+                ))}
+              </div>
+              <p className="text-gray-700 mb-6 italic">
+                "LBC has been our go-to shipping partner for our online business. Their reliable service and affordable rates have helped us grow our customer base nationwide."
+              </p>
+              <div className="flex items-center">
+                <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-semibold">M</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900">Maria Santos</p>
+                  <p className="text-gray-600 text-sm">Online Store Owner</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 p-8 rounded-xl">
+              <div className="flex items-center mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
+                ))}
+              </div>
+              <p className="text-gray-700 mb-6 italic">
+                "Fast and secure international shipping. I regularly send packages to my family abroad and LBC never disappoints. Excellent tracking system too!"
+              </p>
+              <div className="flex items-center">
+                <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-semibold">J</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900">Juan dela Cruz</p>
+                  <p className="text-gray-600 text-sm">OFW</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 p-8 rounded-xl">
+              <div className="flex items-center mb-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
+                ))}
+              </div>
+              <p className="text-gray-700 mb-6 italic">
+                "The LBC Boss bulk shipping service has transformed our logistics operations. Significant cost savings and excellent customer support!"
+              </p>
+              <div className="flex items-center">
+                <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-semibold">A</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900">Ana Rodriguez</p>
+                  <p className="text-gray-600 text-sm">Business Manager</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Call to Action Section */}
+      <div className="bg-red-600 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-4xl font-bold text-white mb-4">
+            Ready to Ship Like a Boss?
+          </h2>
+          <p className="text-xl text-red-100 mb-8 max-w-3xl mx-auto">
+            Join thousands of businesses and individuals who trust LBC for their shipping needs. 
+            Get started today and experience the difference.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/tracking">
+              <Button size="lg" className="bg-white text-red-600 hover:bg-gray-100 px-8 py-4 text-lg font-semibold w-full sm:w-auto">
+                Start Shipping Now
+              </Button>
+            </Link>
+            <Link href="/contact">
+              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-red-600 px-8 py-4 text-lg font-semibold w-full sm:w-auto">
+                Contact Sales
+              </Button>
+            </Link>
+          </div>
+          <div className="mt-12 grid md:grid-cols-3 gap-8 text-center">
+            <div>
+              <Truck className="w-12 h-12 text-white mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Free Pickup</h3>
+              <p className="text-red-100">Same-day pickup available in Metro Manila</p>
+            </div>
+            <div>
+              <Shield className="w-12 h-12 text-white mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Insured Packages</h3>
+              <p className="text-red-100">Full insurance coverage for your peace of mind</p>
+            </div>
+            <div>
+              <Clock className="w-12 h-12 text-white mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Real-time Tracking</h3>
+              <p className="text-red-100">Track your packages 24/7 with our app</p>
             </div>
           </div>
         </div>
