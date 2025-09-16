@@ -91,7 +91,7 @@ export default function Landing() {
             </div>
 
             {/* Admin Login */}
-            <Link href="/admin-login">
+            <Link href="/admin/login">
               <Button className="bg-red-600 hover:bg-red-700 text-white">
                 Admin Login
               </Button>

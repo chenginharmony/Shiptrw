@@ -17,17 +17,18 @@ import NotFound from "@/pages/not-found";
 
 function Router() {
   const [location] = useLocation();
-  const isLandingPage = location === "/landing";
+  const isLandingPage = location === "/" || location === "/landing";
 
   return (
     <div className="min-h-screen">
       {!isLandingPage && <Navigation />}
       <div className={isLandingPage ? "" : "bg-muted"}>
         <Switch>
-          <Route path="/" component={Home} />
+          <Route path="/" component={Landing} />
           <Route path="/landing" component={Landing} />
-          <Route path="/admin-login" component={AdminLogin} />
+          <Route path="/admin/login" component={AdminLogin} />
           <Route path="/admin" component={Dashboard} />
+          <Route path="/admin/dashboard" component={Dashboard} />
           <Route path="/admin/orders" component={Orders} />
           <Route path="/tracking" component={Tracking} />
           <Route path="/services" component={Services} />

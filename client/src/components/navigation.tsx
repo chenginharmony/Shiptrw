@@ -15,7 +15,7 @@ export default function Navigation({ isAdminView = false }: NavigationProps) {
   ];
 
   const adminNavItems = [
-    { path: "/admin", label: "Dashboard" },
+    { path: "/admin/dashboard", label: "Dashboard" },
     { path: "/admin/orders", label: "Orders" },
     { path: "/admin/tracking", label: "Track Package" },
     { path: "/admin/reports", label: "Reports" },
@@ -28,7 +28,7 @@ export default function Navigation({ isAdminView = false }: NavigationProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href={isAdminView ? "/admin" : "/"}>
+          <Link href={isAdminView ? "/admin/dashboard" : "/"}>
             <div className="flex items-center space-x-3 cursor-pointer">
               <div className="bg-white rounded-lg p-2">
                 <img 
@@ -39,7 +39,7 @@ export default function Navigation({ isAdminView = false }: NavigationProps) {
               </div>
               <div className="hidden sm:block">
                 <h1 className="text-xl font-semibold" data-testid="app-title">
-                  {isAdminView ? "Admin Panel" : "LBC Express"}
+                  {isAdminView ? "LBC Admin Panel" : "LBC Express"}
                 </h1>
                 <p className="text-xs opacity-90" data-testid="app-subtitle">
                   {isAdminView ? "Management System" : "Shipping & Logistics"}
@@ -76,7 +76,7 @@ export default function Navigation({ isAdminView = false }: NavigationProps) {
                 </button>
               </Link>
             ) : (
-              <Link href="/admin-login">
+              <Link href="/admin/login">
                 <button 
                   className="bg-red-700 hover:bg-red-800 px-4 py-2 rounded-md transition-colors duration-200 font-medium"
                   data-testid="admin-login-button"
