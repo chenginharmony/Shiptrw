@@ -31,7 +31,7 @@ export default function Navigation({ isAdminView = false }: NavigationProps) {
             <div className="flex items-center space-x-3 cursor-pointer">
               <div className="bg-white rounded-lg p-2">
                 <img 
-                  src="/lbc-logo.png" 
+                  src="https://lbcexpress.vercel.app/lbc-logo.png" 
                   alt="LBC Express" 
                   className="h-8 w-auto"
                 />

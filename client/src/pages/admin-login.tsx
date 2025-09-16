@@ -11,7 +11,7 @@ export default function AdminLogin() {
           <div className="text-center">
             <div className="flex justify-center mb-8">
               <img 
-                src="/lbc-logo.png" 
+                src="https://lbcexpress.vercel.app/lbc-logo.png" 
                 alt="LBC Express" 
                 className="h-24 w-auto"
               />

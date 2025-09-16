@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "wouter";
 import { Search, MapPin, Package, Clock, Shield, Users } from "lucide-react";
@@ -45,7 +44,7 @@ export default function Landing() {
             <Link href="/landing">
               <div className="flex items-center space-x-3 cursor-pointer">
                 <img 
-                  src="/lbc-logo.png" 
+                  src="https://lbcexpress.vercel.app/lbc-logo.png" 
                   alt="LBC Express" 
                   className="h-12 w-auto"
                 />
@@ -83,6 +82,11 @@ export default function Landing() {
                 <button className="flex items-center space-x-1 text-gray-700 hover:text-red-600 font-medium">
                   <span>Be a partner</span>
                 </button>
+              </div>
+              <div className="relative group">
+                <Link href="/tracking" className="flex items-center space-x-1 text-gray-700 hover:text-red-600 font-medium">
+                  <span>Tracking</span>
+                </Link>
               </div>
             </div>
 
@@ -141,7 +145,7 @@ export default function Landing() {
             <div className="relative">
               <div className="bg-white rounded-2xl shadow-2xl p-8 transform rotate-2 hover:rotate-0 transition-transform duration-300">
                 <img 
-                  src="/lbc-logo.png" 
+                  src="https://lbcexpress.vercel.app/lbc-logo.png" 
                   alt="LBC Express Business Solutions" 
                   className="w-full h-auto rounded-lg"
                 />
@@ -275,7 +279,7 @@ export default function Landing() {
           <div className="grid lg:grid-cols-4 gap-8">
             <div className="space-y-6">
               <img 
-                src="/lbc-logo.png" 
+                src="https://lbcexpress.vercel.app/lbc-logo.png" 
                 alt="LBC Express" 
                 className="h-16 w-auto opacity-90"
               />
