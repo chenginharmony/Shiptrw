@@ -1,7 +1,10 @@
 
+import Navigation from "@/components/navigation";
+
 export default function AdminLogin() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 to-red-100">
+      <Navigation isAdminView={true} />
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-primary text-primary-foreground">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -71,31 +74,7 @@ export default function AdminLogin() {
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center">
-            <img 
-              src="/lbc-logo.png" 
-              alt="LBC Express" 
-              className="h-12 w-auto mb-6 opacity-90"
-            />
-            <div className="text-center">
-              <p className="text-lg font-semibold mb-2">LBC Express</p>
-              <p className="text-gray-400 mb-6">Shipping & Logistics Solutions</p>
-              <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
-                <span>© 2024 LBC Express</span>
-                <span>•</span>
-                <span>Privacy Policy</span>
-                <span>•</span>
-                <span>Terms of Service</span>
-                <span>•</span>
-                <span>Contact Us</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+      
     </div>
   );
 }

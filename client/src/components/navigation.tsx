@@ -66,17 +66,14 @@ export default function Navigation({ isAdminView = false }: NavigationProps) {
           {/* User Menu / Admin Login */}
           <div className="flex items-center space-x-4">
             {isAdminView ? (
-              <div className="relative">
+              <Link href="/admin/orders">
                 <button 
-                  className="flex items-center space-x-2 hover:bg-red-700 px-3 py-2 rounded-md transition-colors duration-200"
-                  data-testid="user-menu-button"
+                  className="bg-red-700 hover:bg-red-800 px-4 py-2 rounded-md transition-colors duration-200 font-medium"
+                  data-testid="create-order-button"
                 >
-                  <div className="w-8 h-8 bg-red-700 rounded-full flex items-center justify-center">
-                    <span className="text-xs font-medium">AD</span>
-                  </div>
-                  <span className="hidden sm:block text-sm font-medium">Admin User</span>
+                  Create Order
                 </button>
-              </div>
+              </Link>
             ) : (
               <Link href="/admin-login">
                 <button 
