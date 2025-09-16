@@ -8,20 +8,25 @@ import {
   type InsertDeliveryPersonnel,
   type User, 
   type InsertUser,
+  type TrackingSequence,
+  type InsertTrackingSequence,
   orders,
   trackingEvents,
   deliveryPersonnel,
   users,
+  trackingSequence,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, sql, like, gte, lte, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
+import bcrypt from "bcrypt";
 
 export interface IStorage {
   // User operations
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  verifyUserPassword(username: string, password: string): Promise<User | null>;
 
   // Order operations
   createOrder(order: InsertOrder): Promise<Order>;
@@ -56,15 +61,42 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  private trackingCounter = 1;
-
   constructor() {
     this.seedData();
   }
 
-  private generateTrackingNumber(): string {
-    const year = new Date().getFullYear();
-    const number = String(this.trackingCounter++).padStart(6, '0');
+  private async generateTrackingNumber(): Promise<string> {
+    const year = new Date().getFullYear().toString();
+    
+    // Try to get existing sequence for this year
+    const [existing] = await db
+      .select()
+      .from(trackingSequence)
+      .where(eq(trackingSequence.year, year))
+      .limit(1);
+
+    let nextSequence: number;
+    
+    if (existing) {
+      // Increment existing sequence
+      nextSequence = parseInt(existing.sequence) + 1;
+      await db
+        .update(trackingSequence)
+        .set({ 
+          sequence: nextSequence.toString(),
+          lastUpdated: new Date()
+        })
+        .where(eq(trackingSequence.year, year));
+    } else {
+      // Create new sequence for this year
+      nextSequence = 1;
+      await db.insert(trackingSequence).values({
+        year,
+        sequence: nextSequence.toString(),
+      });
+    }
+    
+    const number = String(nextSequence).padStart(6, '0');
     return `LBC-${year}-${number}`;
   }
 
@@ -167,7 +199,7 @@ export class DatabaseStorage implements IStorage {
           },
         ];
 
-        if (orderData.status !== "pending" && orderData.status !== "cancelled") {
+        if (["processing", "in-transit", "delivered"].includes(orderData.status)) {
           events.push({
             orderId: insertedOrder.id,
             status: "processing",
@@ -215,28 +247,52 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+    // Hash the password before storing
+    const saltRounds = 12;
+    const hashedPassword = await bcrypt.hash(insertUser.password, saltRounds);
+    
+    const [user] = await db.insert(users).values({
+      ...insertUser,
+      password: hashedPassword,
+    }).returning();
+    return user;
+  }
+
+  async verifyUserPassword(username: string, password: string): Promise<User | null> {
+    const user = await this.getUserByUsername(username);
+    if (!user) {
+      return null;
+    }
+    
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return null;
+    }
+    
     return user;
   }
 
   // Order operations
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
-    const trackingNumber = this.generateTrackingNumber();
+    const trackingNumber = await this.generateTrackingNumber();
     
-    const [order] = await db.insert(orders).values({
-      ...insertOrder,
-      trackingNumber,
-    }).returning();
+    // Use transaction to ensure data consistency
+    return await db.transaction(async (tx) => {
+      const [order] = await tx.insert(orders).values({
+        ...insertOrder,
+        trackingNumber,
+      }).returning();
 
-    // Add initial tracking event
-    await this.addTrackingEvent({
-      orderId: order.id,
-      status: insertOrder.status || "pending",
-      location: "LBC Branch",
-      description: "Package received at LBC branch",
+      // Add initial tracking event
+      await tx.insert(trackingEvents).values({
+        orderId: order.id,
+        status: insertOrder.status || "pending",
+        location: "LBC Branch",
+        description: "Package received at LBC branch",
+      });
+
+      return order;
     });
-
-    return order;
   }
 
   async getOrder(id: string): Promise<Order | undefined> {
@@ -282,7 +338,6 @@ export class DatabaseStorage implements IStorage {
     assignedTo?: string;
     search?: string;
   }): Promise<Order[]> {
-    let query = db.select().from(orders);
     const conditions = [];
 
     if (filters) {
@@ -314,11 +369,13 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
+    let result;
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      result = await db.select().from(orders).where(and(...conditions)).orderBy(desc(orders.createdAt));
+    } else {
+      result = await db.select().from(orders).orderBy(desc(orders.createdAt));
     }
 
-    const result = await query.orderBy(desc(orders.createdAt));
     return result;
   }
 

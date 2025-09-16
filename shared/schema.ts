@@ -75,6 +75,14 @@ export const deliveryPersonnel = pgTable("delivery_personnel", {
   isActive: text("is_active").notNull().default("true"),
 });
 
+// Sequence table for tracking numbers
+export const trackingSequence = pgTable("tracking_sequence", {
+  id: varchar("id").primaryKey().default("tracking_counter"),
+  year: varchar("year").notNull(),
+  sequence: varchar("sequence").notNull().default("0"),
+  lastUpdated: timestamp("last_updated").notNull().defaultNow(),
+});
+
 // Users table (existing)
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -106,6 +114,11 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 
+export const insertTrackingSequenceSchema = createInsertSchema(trackingSequence).omit({
+  id: true,
+  lastUpdated: true,
+});
+
 // Update schemas
 export const updateOrderSchema = insertOrderSchema.partial().extend({
   status: z.enum(["pending", "processing", "in-transit", "delivered", "cancelled"]).optional(),
@@ -125,6 +138,9 @@ export type InsertDeliveryPersonnel = z.infer<typeof insertDeliveryPersonnelSche
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type TrackingSequence = typeof trackingSequence.$inferSelect;
+export type InsertTrackingSequence = z.infer<typeof insertTrackingSequenceSchema>;
 
 // Validation schemas
 export const trackingNumberSchema = z.string().regex(/^LBC-\d{4}-\d{6}$/);
