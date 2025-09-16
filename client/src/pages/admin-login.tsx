@@ -4,7 +4,7 @@ import Navigation from "@/components/navigation";
 export default function AdminLogin() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 to-red-100">
-      <Navigation isAdminView={false} />
+      <Navigation isAdminView={true} />
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-primary text-primary-foreground">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
