@@ -246,6 +246,44 @@ export default function Tracking() {
                     </div>
                   </div>
                   
+                  {/* Financial Information */}
+                  <div className="border-t pt-6 mt-6">
+                    <h4 className="font-medium text-foreground mb-4">Financial Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">Total Amount</p>
+                        <p className="text-foreground font-semibold text-lg text-green-600">
+                          ₱{parseFloat(trackingResult.order.totalAmount).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">Payment Method</p>
+                        <p className="text-foreground capitalize">
+                          {trackingResult.order.paymentMethod === 'cod' ? 'Cash on Delivery' : trackingResult.order.paymentMethod}
+                        </p>
+                      </div>
+                      
+                      {trackingResult.order.codAmount && parseFloat(trackingResult.order.codAmount) > 0 && (
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">COD Amount</p>
+                          <p className="text-foreground font-medium text-blue-600">
+                            ₱{parseFloat(trackingResult.order.codAmount).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {trackingResult.order.insuranceValue && parseFloat(trackingResult.order.insuranceValue) > 0 && (
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">Insurance Value</p>
+                          <p className="text-foreground font-medium text-purple-600">
+                            ₱{parseFloat(trackingResult.order.insuranceValue).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  
                   {trackingResult.order.packageDescription && (
                     <div className="mt-4">
                       <p className="text-sm font-medium text-muted-foreground">Package Description</p>
