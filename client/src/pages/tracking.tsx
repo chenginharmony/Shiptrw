@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,9 +8,19 @@ import { Search, Package, MapPin } from "lucide-react";
 import OrderStatusBadge from "@/components/order-status-badge";
 import { useToast } from "@/hooks/use-toast";
 import type { Order, TrackingEvent } from "@shared/schema";
+import Navigation from "@/components/navigation";
 
 export default function Tracking() {
   const [trackingNumber, setTrackingNumber] = useState("");
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const number = urlParams.get('number');
+    if (number) {
+      setTrackingNumber(number);
+      trackMutation.mutate(number);
+    }
+  }, []);
   const [trackingResult, setTrackingResult] = useState<{
     order: Order;
     events: TrackingEvent[];
@@ -65,7 +75,9 @@ export default function Tracking() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-gray-50">
+      <Navigation />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Tracking Header */}
       <div className="text-center mb-8">
         <h2 className="text-3xl font-bold text-foreground mb-2" data-testid="tracking-title">
@@ -221,6 +233,7 @@ export default function Tracking() {
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }
