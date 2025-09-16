@@ -82,7 +82,7 @@ export default function OrderDetailsModal({ order, open, onOpenChange }: OrderDe
 
   const getStatusColor = (status: string, isCurrent: boolean = false) => {
     if (isCurrent) return "bg-primary";
-    
+
     switch (status) {
       case "delivered":
         return "bg-green-500";
@@ -118,7 +118,7 @@ export default function OrderDetailsModal({ order, open, onOpenChange }: OrderDe
         <DialogHeader>
           <DialogTitle>Order Details</DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-6">
           {/* Order Overview */}
           <div className="flex items-center justify-between" data-testid="order-overview">
@@ -156,7 +156,7 @@ export default function OrderDetailsModal({ order, open, onOpenChange }: OrderDe
                 )}
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Receiver Information</CardTitle>
@@ -185,35 +185,77 @@ export default function OrderDetailsModal({ order, open, onOpenChange }: OrderDe
             <CardHeader>
               <CardTitle className="text-base">Package Information</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm mb-4" data-testid="package-details">
+            <CardContent className="space-y-3 text-sm" data-testid="package-info">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div>
-                  <p className="font-medium text-muted-foreground">Weight</p>
-                  <p className="text-foreground">{order.weight} kg</p>
+                  <p className="font-medium text-muted-foreground text-sm">Weight</p>
+                  <p className="text-foreground" data-testid="package-weight">{order.weight} kg</p>
                 </div>
                 <div>
-                  <p className="font-medium text-muted-foreground">Service Type</p>
-                  <p className="text-foreground capitalize">{order.serviceType} Delivery</p>
+                  <p className="font-medium text-muted-foreground text-sm">Dimensions</p>
+                  <p className="text-foreground" data-testid="package-dimensions">
+                    {order.dimensions || "Not specified"}
+                  </p>
                 </div>
                 <div>
-                  <p className="font-medium text-muted-foreground">Payment Method</p>
-                  <p className="text-foreground capitalize">{order.paymentMethod}</p>
+                  <p className="font-medium text-muted-foreground text-sm">Priority</p>
+                  <p className="text-foreground capitalize" data-testid="package-priority">
+                    {order.priority === "urgent" ? "🔴 Urgent" : 
+                     order.priority === "high" ? "🟡 High" :
+                     order.priority === "normal" ? "🟢 Normal" : "🔵 Low"}
+                  </p>
                 </div>
                 <div>
-                  <p className="font-medium text-muted-foreground">Total Amount</p>
-                  <p className="text-foreground font-semibold">{formatCurrency(order.totalAmount)}</p>
+                  <p className="font-medium text-muted-foreground text-sm">Service Type</p>
+                  <p className="text-foreground capitalize" data-testid="service-type">
+                    {order.serviceType.replace('-', ' ')}
+                  </p>
                 </div>
+                <div>
+                  <p className="font-medium text-muted-foreground text-sm">Payment Method</p>
+                  <p className="text-foreground capitalize" data-testid="payment-method">
+                    {order.paymentMethod}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-medium text-muted-foreground text-sm">Fragile</p>
+                  <p className="text-foreground" data-testid="package-fragile">
+                    {order.fragile === "true" ? "⚠️ Yes" : "No"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-medium text-muted-foreground text-sm">Total Amount</p>
+                  <p className="text-foreground font-medium" data-testid="total-amount">
+                    {formatCurrency(order.totalAmount)}
+                  </p>
+                </div>
+                {order.codAmount && parseFloat(order.codAmount) > 0 && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">COD Amount</p>
+                    <p className="text-foreground font-medium" data-testid="cod-amount">
+                      {formatCurrency(order.codAmount)}
+                    </p>
+                  </div>
+                )}
+                {order.insuranceValue && parseFloat(order.insuranceValue) > 0 && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">Insurance Value</p>
+                    <p className="text-foreground font-medium" data-testid="insurance-value">
+                      {formatCurrency(order.insuranceValue)}
+                    </p>
+                  </div>
+                )}
               </div>
-              
+
               {order.packageDescription && (
-                <div className="mb-3">
-                  <p className="font-medium text-muted-foreground text-sm">Description</p>
+                <div>
+                  <p className="font-medium text-muted-foreground text-sm">Package Description</p>
                   <p className="text-foreground text-sm" data-testid="package-description">
                     {order.packageDescription}
                   </p>
                 </div>
               )}
-              
+
               {order.specialInstructions && (
                 <div>
                   <p className="font-medium text-muted-foreground text-sm">Special Instructions</p>
@@ -224,6 +266,88 @@ export default function OrderDetailsModal({ order, open, onOpenChange }: OrderDe
               )}
             </CardContent>
           </Card>
+
+          {/* Scheduling and Assignment */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Scheduling & Assignment</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <p className="font-medium text-muted-foreground text-sm">Officer in Charge</p>
+                  <p className="text-foreground" data-testid="officer-in-charge">
+                    {order.officerInCharge || "Not assigned"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-medium text-muted-foreground text-sm">Assigned Personnel</p>
+                  <p className="text-foreground" data-testid="assigned-to">
+                    {order.assignedTo || "Not assigned"}
+                  </p>
+                </div>
+                {order.pickupDate && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">Pickup Date</p>
+                    <p className="text-foreground" data-testid="pickup-date">
+                      {formatDate(order.pickupDate).date} at {formatDate(order.pickupDate).time}
+                    </p>
+                  </div>
+                )}
+                {order.estimatedArrival && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">Estimated Arrival</p>
+                    <p className="text-foreground" data-testid="estimated-arrival">
+                      {formatDate(order.estimatedArrival).date} at {formatDate(order.estimatedArrival).time}
+                    </p>
+                  </div>
+                )}
+                {order.actualArrival && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">Actual Arrival</p>
+                    <p className="text-foreground" data-testid="actual-arrival">
+                      {formatDate(order.actualArrival).date} at {formatDate(order.actualArrival).time}
+                    </p>
+                  </div>
+                )}
+                {order.deliveryDate && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">Delivery Date</p>
+                    <p className="text-foreground" data-testid="delivery-date">
+                      {formatDate(order.deliveryDate).date} at {formatDate(order.deliveryDate).time}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Notes and Comments */}
+          {(order.internalNotes || order.customerNotes) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Notes & Comments</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                {order.customerNotes && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">Customer Notes</p>
+                    <p className="text-foreground text-sm" data-testid="customer-notes">
+                      {order.customerNotes}
+                    </p>
+                  </div>
+                )}
+                {order.internalNotes && (
+                  <div>
+                    <p className="font-medium text-muted-foreground text-sm">Internal Notes</p>
+                    <p className="text-foreground text-sm" data-testid="internal-notes">
+                      {order.internalNotes}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Tracking History */}
           <Card>
@@ -243,13 +367,13 @@ export default function OrderDetailsModal({ order, open, onOpenChange }: OrderDe
                 <div className="relative" data-testid="tracking-timeline">
                   {/* Timeline line */}
                   <div className="absolute left-4 top-8 bottom-0 w-0.5 bg-border"></div>
-                  
+
                   {/* Timeline items */}
                   <div className="space-y-6">
                     {trackingEvents.map((event, index) => {
                       const { date, time } = formatDate(event.timestamp);
                       const isCurrent = index === 0;
-                      
+
                       return (
                         <div key={event.id} className="relative flex items-start space-x-4">
                           <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${

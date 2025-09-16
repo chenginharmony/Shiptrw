@@ -31,6 +31,24 @@ export const orders = pgTable("orders", {
   // Status and tracking
   status: text("status").notNull().default("pending"), // pending, processing, in-transit, delivered, cancelled
   assignedTo: text("assigned_to"), // delivery personnel ID
+  officerInCharge: text("officer_in_charge"), // officer handling the order
+  
+  // Dates and scheduling
+  pickupDate: timestamp("pickup_date"),
+  estimatedArrival: timestamp("estimated_arrival"),
+  actualArrival: timestamp("actual_arrival"),
+  deliveryDate: timestamp("delivery_date"),
+  
+  // Additional shipping details
+  priority: text("priority").notNull().default("normal"), // urgent, high, normal, low
+  dimensions: text("dimensions"), // length x width x height
+  fragile: text("fragile").notNull().default("false"),
+  insuranceValue: decimal("insurance_value", { precision: 10, scale: 2 }),
+  codAmount: decimal("cod_amount", { precision: 10, scale: 2 }), // cash on delivery amount
+  
+  // Internal notes and tracking
+  internalNotes: text("internal_notes"),
+  customerNotes: text("customer_notes"),
   
   // Timestamps
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -70,6 +88,8 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
   trackingNumber: true,
   createdAt: true,
   updatedAt: true,
+  actualArrival: true,
+  deliveryDate: true,
 });
 
 export const insertTrackingEventSchema = createInsertSchema(trackingEvents).omit({
