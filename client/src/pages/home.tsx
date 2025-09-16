@@ -1,5 +1,13 @@
+import { useEffect } from "react";
+import { useLocation } from "wouter";
 
 export default function Home() {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    setLocation("/landing");
+  }, [setLocation]);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 to-red-100">
       {/* Hero Section */}
@@ -7,9 +15,9 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="text-center">
             <div className="flex justify-center mb-8">
-              <img 
-                src="/lbc-logo.png" 
-                alt="LBC Express" 
+              <img
+                src="/lbc-logo.png"
+                alt="LBC Express"
                 className="h-24 w-auto"
               />
             </div>
@@ -42,7 +50,7 @@ export default function Home() {
               Comprehensive logistics solutions tailored to meet your shipping needs
             </p>
           </div>
-          
+
           <div className="grid md:grid-cols-3 gap-8">
             <div className="text-center p-6 rounded-lg bg-red-50 hover:bg-red-100 transition-colors">
               <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
@@ -51,7 +59,7 @@ export default function Home() {
               <h3 className="text-xl font-semibold mb-3">Express Delivery</h3>
               <p className="text-gray-600">Same-day and next-day delivery options for urgent shipments</p>
             </div>
-            
+
             <div className="text-center p-6 rounded-lg bg-red-50 hover:bg-red-100 transition-colors">
               <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-white text-2xl">🌍</span>
@@ -59,7 +67,7 @@ export default function Home() {
               <h3 className="text-xl font-semibold mb-3">International Shipping</h3>
               <p className="text-gray-600">Worldwide delivery with customs clearance assistance</p>
             </div>
-            
+
             <div className="text-center p-6 rounded-lg bg-red-50 hover:bg-red-100 transition-colors">
               <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-white text-2xl">📱</span>
@@ -75,9 +83,9 @@ export default function Home() {
       <footer className="bg-gray-900 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center">
-            <img 
-              src="/lbc-logo.png" 
-              alt="LBC Express" 
+            <img
+              src="/lbc-logo.png"
+              alt="LBC Express"
               className="h-12 w-auto mb-6 opacity-90"
             />
             <div className="text-center">

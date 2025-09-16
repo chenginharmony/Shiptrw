@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Navigation from "@/components/navigation";
 import Home from "@/pages/home";
+import Landing from "@/pages/landing";
+import AdminLogin from "@/pages/admin-login";
 import Dashboard from "@/pages/dashboard";
 import Orders from "@/pages/orders";
 import Tracking from "@/pages/tracking";
@@ -14,14 +16,16 @@ import NotFound from "@/pages/not-found";
 
 function Router() {
   const [location] = useLocation();
-  const isHomePage = location === "/";
+  const isLandingPage = location === "/landing";
   
   return (
     <div className="min-h-screen">
-      {!isHomePage && <Navigation />}
-      <div className={isHomePage ? "" : "bg-muted"}>
+      {!isLandingPage && <Navigation />}
+      <div className={isLandingPage ? "" : "bg-muted"}>
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/landing" component={Landing} />
+          <Route path="/admin-login" component={AdminLogin} />
           <Route path="/admin" component={Dashboard} />
           <Route path="/admin/orders" component={Orders} />
           <Route path="/tracking" component={Tracking} />
@@ -32,7 +36,7 @@ function Router() {
       </div>
     </div>
   );
-}</div>
+}
 
 function App() {
   return (
