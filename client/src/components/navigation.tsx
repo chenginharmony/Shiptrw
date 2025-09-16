@@ -17,6 +17,7 @@ export default function Navigation({ isAdminView = false }: NavigationProps) {
   const adminNavItems = [
     { path: "/admin", label: "Dashboard" },
     { path: "/admin/orders", label: "Orders" },
+    { path: "/admin/tracking", label: "Track Package" },
     { path: "/admin/reports", label: "Reports" },
   ];
 

@@ -11,13 +11,14 @@ import Dashboard from "@/pages/dashboard";
 import Orders from "@/pages/orders";
 import Tracking from "@/pages/tracking";
 import Services from "@/pages/services";
+import AdminTracking from "./pages/admin-tracking";
 import Reports from "@/pages/reports";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   const [location] = useLocation();
   const isLandingPage = location === "/landing";
-  
+
   return (
     <div className="min-h-screen">
       {!isLandingPage && <Navigation />}
@@ -30,6 +31,8 @@ function Router() {
           <Route path="/admin/orders" component={Orders} />
           <Route path="/tracking" component={Tracking} />
           <Route path="/services" component={Services} />
+          <Route path="/contact" component={Services} />
+          <Route path="/admin/tracking" component={AdminTracking} />
           <Route path="/admin/reports" component={Reports} />
           <Route component={NotFound} />
         </Switch>

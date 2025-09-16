@@ -21,7 +21,7 @@ export default function Tracking() {
       trackMutation.mutate(number);
     }
   }, []);
-  
+
   useEffect(() => {
     if (trackingNumber && trackingNumber.startsWith('LBC-')) {
       // Auto-track when tracking number is set programmatically
@@ -127,54 +127,63 @@ export default function Tracking() {
       </Card>
 
       {/* Tracking Results */}
-      {trackingResult && (
-        <div className="space-y-6" data-testid="tracking-results">
-          {/* Package Information */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center space-x-2">
-                  <Package className="w-5 h-5" />
-                  <span>Package Information</span>
-                </CardTitle>
-                <OrderStatusBadge status={trackingResult.order.status} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Tracking Number</p>
-                    <p className="font-mono font-medium text-primary" data-testid="tracking-number-display">
-                      {trackingResult.order.trackingNumber}
-                    </p>
+        {trackingResult && (
+          <div className="space-y-6" data-testid="tracking-results">
+            {/* Package Information */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center space-x-2">
+                    <Package className="w-5 h-5" />
+                    <span>Package Information</span>
+                  </CardTitle>
+                  <OrderStatusBadge status={trackingResult.order.status} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Tracking Number</p>
+                      <p className="font-mono font-medium text-primary" data-testid="tracking-number-display">
+                        {trackingResult.order.trackingNumber}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Service Type</p>
+                      <p className="text-foreground capitalize">{trackingResult.order.serviceType} Delivery</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Weight</p>
+                      <p className="text-foreground">{trackingResult.order.weight} kg</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Expected Delivery</p>
+                      <p className="text-foreground">
+                        {trackingResult.order.estimatedArrival 
+                          ? new Date(trackingResult.order.estimatedArrival).toLocaleDateString()
+                          : 'TBD'
+                        }
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Service Type</p>
-                    <p className="text-foreground capitalize">{trackingResult.order.serviceType} Delivery</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Weight</p>
-                    <p className="text-foreground">{trackingResult.order.weight} kg</p>
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">From</p>
+                      <p className="text-foreground">{trackingResult.order.senderAddress}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">To</p>
+                      <p className="text-foreground">{trackingResult.order.receiverAddress}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Service</p>
+                      <p className="text-foreground capitalize">{trackingResult.order.priority || 'Standard'} Priority</p>
+                    </div>
                   </div>
                 </div>
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">From</p>
-                    <p className="text-foreground">{trackingResult.order.senderAddress}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">To</p>
-                    <p className="text-foreground">{trackingResult.order.receiverAddress}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Total Amount</p>
-                    <p className="text-foreground">₱{trackingResult.order.totalAmount}</p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
           {/* Tracking Timeline */}
           <Card>
@@ -188,7 +197,7 @@ export default function Tracking() {
               <div className="relative">
                 {/* Timeline line */}
                 <div className="absolute left-4 top-8 bottom-0 w-0.5 bg-border"></div>
-                
+
                 {/* Timeline items */}
                 <div className="space-y-6">
                   {trackingResult.events.map((event, index) => (
