@@ -229,7 +229,19 @@ export class MemStorage implements IStorage {
       receiverEmail: insertOrder.receiverEmail || null,
       packageDescription: insertOrder.packageDescription || null,
       specialInstructions: insertOrder.specialInstructions || null,
-      assignedTo: null,
+      assignedTo: insertOrder.assignedTo || null,
+      officerInCharge: insertOrder.officerInCharge || null,
+      priority: insertOrder.priority || "normal",
+      dimensions: insertOrder.dimensions || null,
+      fragile: insertOrder.fragile || "false",
+      insuranceValue: insertOrder.insuranceValue || null,
+      codAmount: insertOrder.codAmount || null,
+      internalNotes: insertOrder.internalNotes || null,
+      customerNotes: insertOrder.customerNotes || null,
+      pickupDate: insertOrder.pickupDate ? new Date(insertOrder.pickupDate) : null,
+      estimatedArrival: insertOrder.estimatedArrival ? new Date(insertOrder.estimatedArrival) : null,
+      actualArrival: null,
+      deliveryDate: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -239,7 +251,7 @@ export class MemStorage implements IStorage {
     // Add initial tracking event
     await this.addTrackingEvent({
       orderId: id,
-      status: "pending",
+      status: insertOrder.status || "pending",
       location: "LBC Branch",
       description: "Package received at LBC branch",
     });

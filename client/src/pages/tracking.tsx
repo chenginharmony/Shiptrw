@@ -21,6 +21,18 @@ export default function Tracking() {
       trackMutation.mutate(number);
     }
   }, []);
+  
+  useEffect(() => {
+    if (trackingNumber && trackingNumber.startsWith('LBC-')) {
+      // Auto-track when tracking number is set programmatically
+      const urlParams = new URLSearchParams(window.location.search);
+      const number = urlParams.get('number');
+      if (number === trackingNumber) {
+        // Already handled in first useEffect
+        return;
+      }
+    }
+  }, [trackingNumber]);
   const [trackingResult, setTrackingResult] = useState<{
     order: Order;
     events: TrackingEvent[];

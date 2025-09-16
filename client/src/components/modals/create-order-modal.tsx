@@ -114,12 +114,14 @@ export default function CreateOrderModal({ open, onOpenChange }: CreateOrderModa
     
     const totalAmount = ((baseRate + (weightNum * 50)) * priorityMultiplier + insuranceFee).toString();
     
-    createOrderMutation.mutate({
+    const submitData = {
       ...data,
       totalAmount,
-      pickupDate: data.pickupDate ? new Date(data.pickupDate) : undefined,
-      estimatedArrival: data.estimatedArrival ? new Date(data.estimatedArrival) : undefined,
-    });
+      ...(data.pickupDate && { pickupDate: data.pickupDate }),
+      ...(data.estimatedArrival && { estimatedArrival: data.estimatedArrival }),
+    };
+    
+    createOrderMutation.mutate(submitData);
   };
 
   return (
