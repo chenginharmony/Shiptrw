@@ -1,12 +1,12 @@
-import { 
-  type Order, 
-  type InsertOrder, 
+import {
+  type Order,
+  type InsertOrder,
   type UpdateOrder,
-  type TrackingEvent, 
+  type TrackingEvent,
   type InsertTrackingEvent,
-  type DeliveryPersonnel, 
+  type DeliveryPersonnel,
   type InsertDeliveryPersonnel,
-  type User, 
+  type User,
   type InsertUser,
   type TrackingSequence,
   type InsertTrackingSequence,
@@ -67,7 +67,7 @@ export class DatabaseStorage implements IStorage {
 
   private async generateTrackingNumber(): Promise<string> {
     const year = new Date().getFullYear().toString();
-    
+
     // Try to get existing sequence for this year
     const [existing] = await db
       .select()
@@ -76,13 +76,13 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
 
     let nextSequence: number;
-    
+
     if (existing) {
       // Increment existing sequence
       nextSequence = parseInt(existing.sequence) + 1;
       await db
         .update(trackingSequence)
-        .set({ 
+        .set({
           sequence: nextSequence.toString(),
           lastUpdated: new Date()
         })
@@ -95,7 +95,7 @@ export class DatabaseStorage implements IStorage {
         sequence: nextSequence.toString(),
       });
     }
-    
+
     const number = String(nextSequence).padStart(6, '0');
     return `LBC-${year}-${number}`;
   }
@@ -110,10 +110,36 @@ export class DatabaseStorage implements IStorage {
 
       // Seed delivery personnel
       const personnelData = [
-        { name: "John Doe", phone: "+63 917 123 4567", email: "john.doe@lbc.com", route: "Metro Manila Route" },
-        { name: "Maria Santos", phone: "+63 918 987 6543", email: "maria.santos@lbc.com", route: "Cebu Route" },
-        { name: "Roberto Garcia", phone: "+63 919 456 7890", email: "roberto.garcia@lbc.com", route: "Davao Route" },
-        { name: "Ana Cruz", phone: "+63 920 789 0123", email: "ana.cruz@lbc.com", route: "Iloilo Route" },
+        {
+          name: "Maria Santos",
+          phone: "+639111111111",
+          email: "maria.santos@lbc.com",
+          route: "Metro Manila North - Quezon City, Caloocan, Malabon"
+        },
+        {
+          name: "Roberto Cruz",
+          phone: "+639222222222",
+          email: "roberto.cruz@lbc.com",
+          route: "Metro Manila South - Makati, Pasig, Mandaluyong"
+        },
+        {
+          name: "Lisa Wong",
+          phone: "+639333333333",
+          email: "lisa.wong@lbc.com",
+          route: "Visayas Region - Iloilo, Cebu, Bacolod"
+        },
+        {
+          name: "David Martinez",
+          phone: "+639444444444",
+          email: "david.martinez@lbc.com",
+          route: "Metro Manila Central - Manila, Tondo, Binondo"
+        },
+        {
+          name: "Grace Reyes",
+          phone: "+639555555555",
+          email: "grace.reyes@lbc.com",
+          route: "Metro Manila East - Marikina, San Juan, Antipolo"
+        }
       ];
 
       for (const p of personnelData) {
@@ -126,107 +152,123 @@ export class DatabaseStorage implements IStorage {
         });
       }
 
-      // Seed some orders
+      // Create sample orders with tracking events
       const sampleOrders = [
         {
-          senderName: "Juan Dela Cruz",
-          senderPhone: "+63 917 123 4567",
-          senderAddress: "123 Rizal Street, Makati City, Metro Manila",
-          senderEmail: "juan.delacruz@email.com",
-          receiverName: "Maria Gonzales",
-          receiverPhone: "+63 918 987 6543",
-          receiverAddress: "456 Colon Street, Cebu City, Cebu",
-          receiverEmail: "maria.gonzales@email.com",
+          senderName: "John Doe",
+          senderPhone: "+639123456789",
+          senderAddress: "123 Rizal Street, Quezon City, Metro Manila",
+          senderEmail: "john.doe@email.com",
+          receiverName: "Jane Smith",
+          receiverPhone: "+639987654321",
+          receiverAddress: "456 Bonifacio Avenue, Makati City, Metro Manila",
+          receiverEmail: "jane.smith@email.com",
           weight: "2.5",
           serviceType: "express",
           paymentMethod: "cod",
-          packageDescription: "Electronics - Smartphone accessories",
-          specialInstructions: "Fragile item - Handle with care. Deliver during business hours only.",
-          totalAmount: "285.00",
-          status: "processing" as const,
+          packageDescription: "Electronics - Mobile Phone",
+          totalAmount: "350.00",
+          status: "delivered" as const,
+          priority: "high" as const,
+          codAmount: "15000.00",
+          insuranceValue: "15000.00",
+          officerInCharge: "Maria Santos",
+          specialInstructions: "Handle with care, fragile electronics",
+          internalNotes: "Customer requested signature confirmation",
+          customerNotes: "Please call before delivery",
+          estimatedArrival: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+          pickupDate: new Date("2024-09-15T09:00:00Z"),
+          deliveryDate: new Date("2024-09-16T16:02:56Z"),
+          createdAt: new Date("2024-09-15T10:30:00Z"),
         },
         {
-          senderName: "Maria Santos",
-          senderPhone: "+63 918 987 6543",
-          senderAddress: "789 Bonifacio Avenue, Davao City",
-          senderEmail: "maria.santos@email.com",
-          receiverName: "Roberto Cruz",
-          receiverPhone: "+63 919 456 7890",
-          receiverAddress: "321 Taft Street, Manila City, Metro Manila",
-          receiverEmail: "roberto.cruz@email.com",
-          weight: "1.8",
-          serviceType: "express",
+          senderName: "Carlos Rodriguez",
+          senderPhone: "+639234567890",
+          senderAddress: "789 Luna Street, Manila City, Metro Manila",
+          senderEmail: "carlos.rodriguez@email.com",
+          receiverName: "Ana Garcia",
+          receiverPhone: "+639876543210",
+          receiverAddress: "321 Dela Rosa Street, Pasig City, Metro Manila",
+          receiverEmail: "ana.garcia@email.com",
+          weight: "1.2",
+          serviceType: "standard",
           paymentMethod: "cash",
-          packageDescription: "Documents and office supplies",
-          specialInstructions: "Urgent delivery required",
-          totalAmount: "180.00",
+          packageDescription: "Documents - Legal Papers",
+          totalAmount: "150.00",
           status: "in-transit" as const,
+          priority: "normal" as const,
+          officerInCharge: "Roberto Cruz",
+          specialInstructions: "Delivery during business hours only",
+          internalNotes: "Express route via EDSA",
+          customerNotes: "Office address, ask for reception",
+          estimatedArrival: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+          pickupDate: new Date("2024-09-16T07:30:00Z"),
+          createdAt: new Date("2024-09-16T08:15:00Z"),
         },
         {
-          senderName: "Roberto Garcia",
-          senderPhone: "+63 919 456 7890",
+          senderName: "Michelle Tan",
+          senderPhone: "+639345678901",
           senderAddress: "654 Luna Street, Quezon City, Metro Manila",
-          senderEmail: "roberto.garcia@email.com",
-          receiverName: "Ana Martinez",
-          receiverPhone: "+63 920 789 0123",
+          senderEmail: "michelle.tan@email.com",
+          receiverName: "Robert Kim",
+          receiverPhone: "+639765432109",
           receiverAddress: "987 Iloilo Street, Iloilo City",
-          receiverEmail: "ana.martinez@email.com",
+          receiverEmail: "robert.kim@email.com",
           weight: "3.2",
           serviceType: "standard",
-          paymentMethod: "cod",
-          packageDescription: "Clothing and accessories",
-          specialInstructions: "",
-          totalAmount: "220.00",
+          paymentMethod: "card",
+          packageDescription: "Clothing - Fashion Items",
+          totalAmount: "275.00",
           status: "delivered" as const,
+          priority: "normal" as const,
+          officerInCharge: "Lisa Wong",
+          specialInstructions: "Leave at doorstep if no one home",
+          internalNotes: "Prepaid shipping label",
+          customerNotes: "Second floor apartment",
+          estimatedArrival: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+          pickupDate: new Date("2024-09-16T13:00:00Z"),
+          deliveryDate: new Date("2024-09-16T16:02:56Z"),
+          createdAt: new Date("2024-09-16T14:20:00Z"),
         },
       ];
 
       for (const orderData of sampleOrders) {
-        const trackingNumber = this.generateTrackingNumber();
-        
+        const trackingNumber = await this.generateTrackingNumber();
+
         const [insertedOrder] = await db.insert(orders).values({
           trackingNumber,
           ...orderData,
         }).returning();
 
         // Add tracking events
-        const events = [
+        const trackingEventsData = [
           {
-            orderId: insertedOrder.id,
             status: "pending",
-            location: "LBC Branch",
-            description: "Package received at LBC branch",
+            location: "LBC Branch - " + insertedOrder.senderAddress.split(',').pop()?.trim(),
+            description: `Package received at LBC branch from ${insertedOrder.senderName}`,
+            timestamp: new Date(insertedOrder.createdAt.getTime() + 5 * 60000), // 5 minutes after creation
           },
+          {
+            status: "processing",
+            location: "Sorting Facility - Metro Manila",
+            description: `Package sorted and prepared for shipment to ${insertedOrder.receiverAddress.split(',').pop()?.trim()}`,
+            timestamp: new Date(insertedOrder.createdAt.getTime() + 2 * 3600000), // 2 hours after creation
+          },
+          {
+            status: "in-transit",
+            location: "Distribution Center - " + (insertedOrder.receiverAddress.includes('Iloilo') ? 'Iloilo Hub' : 'Metro Manila Hub'),
+            description: `Package is on its way to destination facility - Officer: ${insertedOrder.officerInCharge}`,
+            timestamp: new Date(insertedOrder.createdAt.getTime() + 4 * 3600000), // 4 hours after creation
+          },
+          ...(insertedOrder.status === "delivered" && insertedOrder.deliveryDate ? [{
+            status: "delivered",
+            location: "Destination Address - " + insertedOrder.receiverAddress.split(',').pop()?.trim(),
+            description: `Package successfully delivered to ${insertedOrder.receiverName} - Signed by recipient`,
+            timestamp: insertedOrder.deliveryDate,
+          }] : []),
         ];
 
-        if (["processing", "in-transit", "delivered"].includes(orderData.status)) {
-          events.push({
-            orderId: insertedOrder.id,
-            status: "processing",
-            location: "Sorting Facility",
-            description: "Package sorted and prepared for shipment",
-          });
-        }
-
-        if (orderData.status === "in-transit" || orderData.status === "delivered") {
-          events.push({
-            orderId: insertedOrder.id,
-            status: "in-transit",
-            location: "Distribution Center",
-            description: "Package is on its way to destination facility",
-          });
-        }
-
-        if (orderData.status === "delivered") {
-          events.push({
-            orderId: insertedOrder.id,
-            status: "delivered",
-            location: "Destination Address",
-            description: "Package successfully delivered to recipient",
-          });
-        }
-
-        for (const event of events) {
+        for (const event of trackingEventsData) {
           await db.insert(trackingEvents).values(event);
         }
       }
@@ -250,7 +292,7 @@ export class DatabaseStorage implements IStorage {
     // Hash the password before storing
     const saltRounds = 12;
     const hashedPassword = await bcrypt.hash(insertUser.password, saltRounds);
-    
+
     const [user] = await db.insert(users).values({
       ...insertUser,
       password: hashedPassword,
@@ -263,19 +305,19 @@ export class DatabaseStorage implements IStorage {
     if (!user) {
       return null;
     }
-    
+
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       return null;
     }
-    
+
     return user;
   }
 
   // Order operations
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
     const trackingNumber = await this.generateTrackingNumber();
-    
+
     // Use transaction to ensure data consistency
     return await db.transaction(async (tx) => {
       const [order] = await tx.insert(orders).values({
@@ -287,8 +329,9 @@ export class DatabaseStorage implements IStorage {
       await tx.insert(trackingEvents).values({
         orderId: order.id,
         status: insertOrder.status || "pending",
-        location: "LBC Branch",
-        description: "Package received at LBC branch",
+        location: this.getLocationForStatus(insertOrder.status || "pending"),
+        description: this.getDescriptionForStatus(insertOrder.status || "pending"),
+        timestamp: new Date(order.createdAt.getTime()) // Use the order creation time for the first event
       });
 
       return order;
@@ -325,6 +368,7 @@ export class DatabaseStorage implements IStorage {
         status: updates.status,
         location: this.getLocationForStatus(updates.status),
         description: this.getDescriptionForStatus(updates.status),
+        timestamp: new Date() // Current timestamp for the new event
       });
     }
 
@@ -344,7 +388,7 @@ export class DatabaseStorage implements IStorage {
       if (filters.status && filters.status !== "all") {
         conditions.push(eq(orders.status, filters.status));
       }
-      
+
       if (filters.assignedTo) {
         conditions.push(eq(orders.assignedTo, filters.assignedTo));
       }

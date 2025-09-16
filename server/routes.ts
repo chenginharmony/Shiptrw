@@ -107,8 +107,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const events = await storage.getTrackingEvents(order.id);
       
+      // Ensure all required fields are present in the response
+      const orderResponse = {
+        ...order,
+        // Ensure company information is included
+        company: "LBC Express",
+        // Ensure officer in charge is present
+        officerInCharge: order.officerInCharge || "LBC Staff",
+        // Format dates properly
+        createdAt: order.createdAt,
+        estimatedArrival: order.estimatedArrival,
+        deliveryDate: order.deliveryDate,
+        pickupDate: order.pickupDate,
+      };
+      
       res.json({
-        order,
+        order: orderResponse,
         events: events.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
       });
     } catch (error) {
