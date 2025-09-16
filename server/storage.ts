@@ -315,27 +315,34 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Order operations
-  async createOrder(insertOrder: InsertOrder): Promise<Order> {
+  async createOrder(orderData: InsertOrder): Promise<Order> {
     const trackingNumber = await this.generateTrackingNumber();
 
-    // Use transaction to ensure data consistency
-    return await db.transaction(async (tx) => {
-      const [order] = await tx.insert(orders).values({
-        ...insertOrder,
-        trackingNumber,
-      }).returning();
+    // Ensure all financial fields are properly stored
+    const orderToInsert = {
+      ...orderData,
+      trackingNumber,
+      totalAmount: orderData.totalAmount || "0",
+      codAmount: orderData.codAmount || "0",
+      insuranceValue: orderData.insuranceValue || "0",
+      officerInCharge: orderData.officerInCharge || "LBC Staff",
+    };
 
-      // Add initial tracking event
-      await tx.insert(trackingEvents).values({
-        orderId: order.id,
-        status: insertOrder.status || "pending",
-        location: this.getLocationForStatus(insertOrder.status || "pending"),
-        description: this.getDescriptionForStatus(insertOrder.status || "pending"),
-        timestamp: new Date(order.createdAt.getTime()) // Use the order creation time for the first event
-      });
+    const [order] = await db
+      .insert(orders)
+      .values(orderToInsert)
+      .returning();
 
-      return order;
+    // Create initial tracking event
+    await this.addTrackingEvent({
+      orderId: order.id,
+      status: "pending",
+      location: "LBC Branch",
+      description: "Package received at LBC branch",
+      timestamp: new Date(order.createdAt.getTime()) // Use the order creation time for the first event
     });
+
+    return order;
   }
 
   async getOrder(id: string): Promise<Order | undefined> {
@@ -343,9 +350,22 @@ export class DatabaseStorage implements IStorage {
     return order || undefined;
   }
 
-  async getOrderByTrackingNumber(trackingNumber: string): Promise<Order | undefined> {
-    const [order] = await db.select().from(orders).where(eq(orders.trackingNumber, trackingNumber));
-    return order || undefined;
+  async getOrderByTrackingNumber(trackingNumber: string): Promise<Order | null> {
+    const [order] = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.trackingNumber, trackingNumber));
+
+    if (!order) return null;
+
+    // Ensure all fields have proper default values for display
+    return {
+      ...order,
+      totalAmount: order.totalAmount || "0",
+      codAmount: order.codAmount || "0",
+      insuranceValue: order.insuranceValue || "0",
+      officerInCharge: order.officerInCharge || "LBC Staff",
+    };
   }
 
   async updateOrder(id: string, updates: UpdateOrder): Promise<Order | undefined> {
